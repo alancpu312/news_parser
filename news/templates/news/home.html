@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>News Parser</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            min-height: 100vh;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: auto;
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+
+        .main-card {
+            background: rgba(30, 41, 59, 0.95);
+            border: none;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.4);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 52px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .form-control {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .form-control:focus {
+            background: #475569;
+            color: white;
+            box-shadow: none;
+        }
+
+        .form-control::placeholder {
+            color: #cbd5e1;
+        }
+
+        .btn-search {
+            background: #2563eb;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-search:hover {
+            background: #1d4ed8;
+            transform: scale(1.02);
+        }
+
+        .section-title {
+            margin-top: 45px;
+            margin-bottom: 25px;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .news-card {
+            background: white;
+            color: black;
+
+            border-radius: 18px;
+
+            padding: 20px;
+
+            transition: 0.3s;
+
+            min-height: 180px;
+
+            box-shadow: 0 0 12px rgba(0,0,0,0.25);
+        }
+
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(255,255,255,0.15);
+        }
+
+        .news-text {
+            font-size: 19px;
+            line-height: 1.5;
+        }
+
+        .history-card {
+            background: #334155;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            border-radius: 12px;
+        }
+
+        hr {
+            margin-top: 45px;
+            margin-bottom: 45px;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container main-container">
+
+        <div class="main-card">
+            <div class="d-flex justify-content-end mb-3">
+
+        <a
+            href="/admin"
+            class="btn btn-outline-light"
+        >
+            ⚙ Admin Panel
+        </a>
+
+        </div>
+        <h1 class="title">
+            📰 News Parser
+        </h1>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-4">
+
+                <label class="form-label">
+                    URL сайта
+                </label>
+
+                <input
+                    type="text"
+                    name="url"
+                    class="form-control"
+                    placeholder="https://www.bbc.com/news"
+                >
+
+            </div>
+
+            <div class="mb-4">
+
+                <label class="form-label">
+                    Ключевые слова
+                </label>
+
+                <input
+                    type="text"
+                    name="keywords"
+                    class="form-control"
+                    placeholder="AI, Python, Technology"
+                >
+
+            </div>
+
+            <button class="btn btn-search w-100">
+                🔍 Найти новости
+            </button>
+
+        </form>
+
+        {% if error %}
+
+            <div class="alert alert-danger mt-4">
+                {{ error }}
+            </div>
+
+        {% endif %}
+
+        <hr>
+
+        <h2 class="section-title">
+            🔎 Результаты поиска
+        </h2>
+
+        <div class="row g-4">
+
+            {% for item in news %}
+
+                <div class="col-lg-4 col-md-6">
+
+                    <div class="news-card">
+
+                        <p class="news-text">
+                            {{ item }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>
+                    Пока нет результатов
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        <hr>
+
+        <h2 class="section-title">
+            📜 История запросов
+        </h2>
+
+        {% for item in history %}
+
+            <div class="history-card">
+
+                <p>
+                    <strong>URL:</strong>
+                    {{ item.url }}
+                </p>
+
+                <p>
+                    <strong>Ключевые слова:</strong>
+                    {{ item.keywords }}
+                </p>
+
+                <p>
+                    <strong>Дата:</strong>
+                    {{ item.created_at }}
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p>
+                История запросов пуста
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
